@@ -6,6 +6,7 @@ export default function SensorHealth({
   imputeMethod,
   imputationEval,
   pfviDay = null,
+  pfviRmse = null,
 }) {
   if (!row) return null;
 
@@ -28,53 +29,65 @@ export default function SensorHealth({
       ? imputationEval?.byVariable?.waterTable?.linear?.rmse
       : imputationEval?.byVariable?.waterTable?.spline?.rmse;
 
+  const pfviPct = pfviDay ? Math.round((pfviDay.value / 300) * 100) : 0;
+
   return (
     <section
       className="sensor-footer-block"
       aria-label="Kondisi sensor dan indeks pendamping PFVI"
     >
       <div className="sensor-subcard">
-        <div className="sensor-label">KONDISI SENSOR</div>
+        <div className="sensor-label">INDEKS PENDAMPING (PFVI · TAUFIK DKK. 2022)</div>
+        {pfviDay ? (
+          <div className="pfvi-row">
+            <div
+              className="pfvi-ring"
+              style={{
+                background: `conic-gradient(${pfviDay.color} ${pfviPct * 3.6}deg, var(--surface-muted) 0deg)`,
+              }}
+              aria-hidden="true"
+            >
+              <span className="pfvi-ring-inner num">{Math.round(pfviDay.value)}</span>
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div className="sensor-main">
+                <span className="num">PFVI {formatIdNumber(pfviDay.value, 1)} / 300</span>
+                <span
+                  className="pfvi-pill"
+                  style={{
+                    backgroundColor: pfviDay.softBg,
+                    color: pfviDay.softText,
+                  }}
+                >
+                  {pfviDay.label} (pendamping)
+                </span>
+              </div>
+              <div className="sensor-meta">
+                Kalibrasi Nelder-Mead mengikuti kelembapan tanah (RMSE{' '}
+                <strong className="num">
+                  {pfviRmse !== null ? formatIdNumber(pfviRmse, 1) : '—'}
+                </strong>
+                ). Status utama tetap mengacu aturan muka air tanah.
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="sensor-meta">Menghitung PFVI...</div>
+        )}
+      </div>
+
+      <div className="sensor-subcard">
+        <div className="sensor-label">KONDISI PERANGKAT &amp; AKURASI MODEL</div>
         <div className="sensor-main">{sensorText}</div>
         <div className="sensor-meta">
-          Total sel kosong di dataset: <strong className="num">{meta?.totalMissing ?? 0}</strong>{' '}
-          · RMSE imputasi WT:{' '}
+          Celah kosong dataset: <strong className="num">{meta?.totalMissing ?? 0}</strong> sel ·
+          RMSE imputasi WT ({imputeMethod === 'linear' ? 'linier' : 'spline'}):{' '}
           <strong className="num">
             {wtRmse !== undefined && wtRmse !== null
               ? `${formatIdNumber(wtRmse, 4)} m`
               : '—'}
           </strong>
         </div>
-      </div>
-
-      <div className="sensor-subcard">
-        <div className="sensor-label">INDEKS PENDAMPING (PFVI)</div>
-        {pfviDay ? (
-          <>
-            <div className="sensor-main">
-              <strong className="num">PFVI {Math.round(pfviDay.value)}</strong> ·{' '}
-              <span
-                className="pfvi-pill"
-                style={{
-                  backgroundColor: pfviDay.softBg,
-                  color: pfviDay.softText,
-                }}
-              >
-                {pfviDay.label}
-              </span>
-            </div>
-            <div className="sensor-meta">
-              Indeks kekeringan pendamping (Taufik dkk. 2022). Status utama tetap mengacu aturan muka air tanah.
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="sensor-main">Kalibrasi PFVI akan aktif di Tahap 5</div>
-            <div className="sensor-meta">
-              Status utama mengacu kedalaman muka air tanah terhadap ambang PP No. 57/2016.
-            </div>
-          </>
-        )}
       </div>
     </section>
   );

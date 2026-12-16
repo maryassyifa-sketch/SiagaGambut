@@ -17,6 +17,7 @@ export default function Today({
   selectedRisk,
   selectedForecast,
   pfviDay = null,
+  pfviRmse = null,
   datasetKey = 'sabangau',
 }) {
   return (
@@ -56,6 +57,7 @@ export default function Today({
             imputeMethod={imputeMethod}
             imputationEval={imputationEval}
             pfviDay={pfviDay}
+            pfviRmse={pfviRmse}
           />
         </div>
       </div>

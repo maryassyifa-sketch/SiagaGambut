@@ -132,6 +132,7 @@ export default function DataPage({
   imputedRows,
   meta,
   riskData,
+  pfviResult = null,
   imputeMethod,
   onChangeImputeMethod,
   selectedDay,
@@ -470,11 +471,14 @@ export default function DataPage({
                 <th>Hujan (mm)</th>
                 <th>Suhu (°C)</th>
                 <th>Kelas Risiko</th>
+                <th>PFVI</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map(({ row, risk }) => (
+              {visibleRows.map(({ row, idx, risk }) => {
+                const pfvi = pfviResult?.items?.[idx];
+                return (
                 <tr key={row.day} className={row.day === selectedDay ? 'row-highlight' : ''}>
                   <td className="num">
                     <strong>Hari ke-{row.day}</strong>
@@ -524,6 +528,9 @@ export default function DataPage({
                       </span>
                     )}
                   </td>
+                  <td className="num">
+                    {pfvi ? `${Math.round(pfvi.value)} (${pfvi.label})` : '—'}
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -534,7 +541,8 @@ export default function DataPage({
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

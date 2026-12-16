@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { STUDENT_META } from './config.js';
 import { parseCsv } from './lib/parseCsv.js';
+import { buildExportCsv, downloadExportCsv } from './lib/exportCsv.js';
 import { usePeatData } from './hooks/usePeatData.js';
 import { BrandLogo, ThemeIcon } from './components/Icons.jsx';
 import BottomNav, { TABS } from './components/BottomNav.jsx';
+import UploadCsv from './components/UploadCsv.jsx';
 import Today from './pages/Today.jsx';
 import DataPage from './pages/DataPage.jsx';
 import Lab from './pages/Lab.jsx';
@@ -13,6 +15,7 @@ export default function App() {
   const [defaultDataset, setDefaultDataset] = useState(null);
   const [activeDataset, setActiveDataset] = useState(null);
   const [datasetLabel, setDatasetLabel] = useState('Data Sabangau');
+  const [isCustomDataset, setIsCustomDataset] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
   const [imputeMethod, setImputeMethod] = useState('linear');
@@ -58,6 +61,30 @@ export default function App() {
       setSelectedDayIndex(idx);
       setActiveTab('status');
     }
+  }
+
+  function handleUploadSuccess(parsed, fileName) {
+    setActiveDataset(parsed);
+    setDatasetLabel(fileName);
+    setIsCustomDataset(true);
+    setSelectedDayIndex(parsed.rows.length - 1);
+  }
+
+  function handleResetToSabangau() {
+    if (!defaultDataset) return;
+    setActiveDataset(defaultDataset);
+    setDatasetLabel('Data Sabangau');
+    setIsCustomDataset(false);
+    setSelectedDayIndex(defaultDataset.rows.length - 1);
+  }
+
+  function handleExportCsv() {
+    if (!data.imputedRows.length) return;
+    const csvText = buildExportCsv(data.imputedRows, data.riskData, data.pfviResult);
+    const slug = isCustomDataset
+      ? datasetLabel.replace(/\.csv$/i, '').replace(/[^a-z0-9_-]/gi, '_')
+      : 'sabangau';
+    downloadExportCsv(csvText, `siagagambut-${slug}-${imputeMethod}.csv`);
   }
 
   if (loadError) {
@@ -153,15 +180,43 @@ export default function App() {
             </nav>
 
             <div className="subbar-actions">
-              <span className="dataset-tag num">
-                Hari ke-{data.selectedRow.day} / {data.imputedRows.length}
-              </span>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => setActiveTab('data')}
+              >
+                + Unggah Data
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-compact"
+                onClick={handleExportCsv}
+                data-testid="header-export-btn"
+              >
+                Ekspor CSV
+              </button>
             </div>
           </div>
         </div>
       </header>
 
       <main className="main-content">
+        {isCustomDataset && (
+          <div className="custom-banner">
+            <span>
+              Sedang memakai file unggahan lokal: <strong>{datasetLabel}</strong> (
+              {data.imputedRows.length} hari)
+            </span>
+            <button
+              type="button"
+              className="btn btn-compact"
+              onClick={handleResetToSabangau}
+            >
+              Kembali ke data Sabangau
+            </button>
+          </div>
+        )}
+
         {activeTab === 'status' && (
           <Today
             imputedRows={data.imputedRows}
@@ -174,6 +229,8 @@ export default function App() {
             selectedRow={data.selectedRow}
             selectedRisk={data.selectedRisk}
             selectedForecast={data.selectedForecast}
+            pfviDay={data.selectedPfvi}
+            pfviRmse={data.pfviResult?.calibration?.rmse ?? null}
             datasetKey={datasetLabel}
           />
         )}
@@ -184,10 +241,29 @@ export default function App() {
             imputedRows={data.imputedRows}
             meta={data.meta}
             riskData={data.riskData}
+            pfviResult={data.pfviResult}
             imputeMethod={imputeMethod}
             onChangeImputeMethod={setImputeMethod}
             selectedDay={data.selectedRow.day}
             onInspectDay={handleInspectDay}
+            uploadSlot={
+              <UploadCsv
+                isCustomDataset={isCustomDataset}
+                datasetLabel={datasetLabel}
+                onUploadSuccess={handleUploadSuccess}
+                onResetToSabangau={handleResetToSabangau}
+              />
+            }
+            exportButton={
+              <button
+                type="button"
+                className="btn btn-primary btn-compact"
+                onClick={handleExportCsv}
+                data-testid="data-export-btn"
+              >
+                Ekspor CSV
+              </button>
+            }
           />
         )}
 
@@ -197,6 +273,7 @@ export default function App() {
             forecastBacktest={data.forecastBacktest}
             imputeMethod={imputeMethod}
             onChangeImputeMethod={setImputeMethod}
+            pfviResult={data.pfviResult}
           />
         )}
 
