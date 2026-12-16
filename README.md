@@ -43,9 +43,9 @@ npm run preview   # Meninjau hasil build produksi secara lokal
 
 Repositori sudah dilengkapi konfigurasi [`vercel.json`](./vercel.json) dan dataset statis di [`public/data/sabangau.csv`](./public/data/sabangau.csv).
 
-1. Buat repositori publik baru di GitHub, lalu unggah proyek ini:
+1. Repositori publik GitHub untuk proyek ini:
    ```bash
-   git remote add origin https://github.com/<username>/siaga-gambut.git
+   git remote add origin https://github.com/maryassyifa-sketch/SiagaGambut.git
    git push -u origin main
    ```
 2. Masuk ke [Vercel](https://vercel.com/) (paket Hobby / gratis) → **Add New Project** → pilih repositori GitHub tersebut.
