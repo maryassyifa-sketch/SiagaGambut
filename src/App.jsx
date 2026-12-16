@@ -5,6 +5,9 @@ import { usePeatData } from './hooks/usePeatData.js';
 import { BrandLogo, ThemeIcon } from './components/Icons.jsx';
 import BottomNav, { TABS } from './components/BottomNav.jsx';
 import Today from './pages/Today.jsx';
+import DataPage from './pages/DataPage.jsx';
+import Lab from './pages/Lab.jsx';
+import Method from './pages/Method.jsx';
 
 export default function App() {
   const [defaultDataset, setDefaultDataset] = useState(null);
@@ -48,6 +51,14 @@ export default function App() {
   }, []);
 
   const data = usePeatData(activeDataset, imputeMethod, selectedDayIndex);
+
+  function handleInspectDay(dayNumber) {
+    const idx = data.imputedRows.findIndex((r) => r.day === dayNumber);
+    if (idx !== -1) {
+      setSelectedDayIndex(idx);
+      setActiveTab('status');
+    }
+  }
 
   if (loadError) {
     return (
@@ -167,16 +178,29 @@ export default function App() {
           />
         )}
 
-        {activeTab !== 'status' && (
-          <section className="card">
-            <h2 className="section-title">
-              Tab {TABS.find((t) => t.id === activeTab)?.desktopLabel}
-            </h2>
-            <p className="section-sub" style={{ marginTop: 8 }}>
-              Akan dilengkapi pada Tahap 4 (Data, Uji, dan Metode).
-            </p>
-          </section>
+        {activeTab === 'data' && (
+          <DataPage
+            rawRows={data.rawRows}
+            imputedRows={data.imputedRows}
+            meta={data.meta}
+            riskData={data.riskData}
+            imputeMethod={imputeMethod}
+            onChangeImputeMethod={setImputeMethod}
+            selectedDay={data.selectedRow.day}
+            onInspectDay={handleInspectDay}
+          />
         )}
+
+        {activeTab === 'uji' && (
+          <Lab
+            imputationEval={data.imputationEval}
+            forecastBacktest={data.forecastBacktest}
+            imputeMethod={imputeMethod}
+            onChangeImputeMethod={setImputeMethod}
+          />
+        )}
+
+        {activeTab === 'metode' && <Method />}
       </main>
 
       <BottomNav activeTab={activeTab} onChangeTab={setActiveTab} />
