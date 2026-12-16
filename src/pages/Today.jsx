@@ -1,15 +1,12 @@
 import StatusCard from '../components/StatusCard.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import ActionCard from '../components/ActionCard.jsx';
-import ForecastStrip from '../components/ForecastStrip.jsx';
 import TrendChart from '../components/TrendChart.jsx';
 import SensorHealth from '../components/SensorHealth.jsx';
 
 export default function Today({
   imputedRows,
-  meta,
   riskData,
-  imputationEval,
   imputeMethod,
   selectedIndex,
   onSelectIndex,
@@ -18,7 +15,8 @@ export default function Today({
   selectedForecast,
   pfviDay = null,
   pfviRmse = null,
-  datasetKey = 'sabangau',
+  datasetKey = 'Sabangau',
+  onOpenMethod,
 }) {
   return (
     <div className="today-page">
@@ -32,35 +30,31 @@ export default function Today({
         onSelectIndex={onSelectIndex}
       />
 
-      <div className="status-main-grid">
-        <div className="status-col-left">
+      <div className="status-workspace">
+        <div className="workspace-left">
           <ActionCard
             risk={selectedRisk}
             day={selectedRow?.day}
             datasetKey={datasetKey}
           />
-          <ForecastStrip
-            forecast={selectedForecast}
-            currentWt={selectedRow?.waterTable ?? null}
-          />
         </div>
 
-        <div className="status-col-right">
+        <div className="workspace-right">
           <TrendChart
             imputedRows={imputedRows}
             selectedIndex={selectedIndex}
             forecast={selectedForecast}
           />
-          <SensorHealth
-            row={selectedRow}
-            meta={meta}
-            imputeMethod={imputeMethod}
-            imputationEval={imputationEval}
-            pfviDay={pfviDay}
-            pfviRmse={pfviRmse}
-          />
         </div>
       </div>
+
+      <SensorHealth
+        row={selectedRow}
+        imputeMethod={imputeMethod}
+        pfviDay={pfviDay}
+        pfviRmse={pfviRmse}
+        onOpenMethod={onOpenMethod}
+      />
     </div>
   );
 }

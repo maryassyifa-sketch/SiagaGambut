@@ -1,10 +1,10 @@
 import { NavIcon } from './Icons.jsx';
 
 export const TABS = [
-  { id: 'status', label: 'Status', desktopLabel: 'Status' },
-  { id: 'data', label: 'Data', desktopLabel: 'Data Lapangan' },
-  { id: 'uji', label: 'Uji', desktopLabel: 'Evaluasi Model' },
-  { id: 'metode', label: 'Metode', desktopLabel: 'Metodologi' },
+  { id: 'status', label: 'Status' },
+  { id: 'data', label: 'Data' },
+  { id: 'uji', label: 'Uji' },
+  { id: 'metode', label: 'Metode' },
 ];
 
 export default function BottomNav({ activeTab, onChangeTab }) {

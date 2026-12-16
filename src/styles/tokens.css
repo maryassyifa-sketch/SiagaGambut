@@ -1,19 +1,19 @@
 :root {
-  /* Section 12 enhanced UI tokens */
+  /* Section 12 palette */
   --bg: #eef2ef;
   --surface: #ffffff;
-  --surface-subtle: #f7faf8;
-  --surface-muted: #e4ebe6;
-  --border: #d5dfd9;
-  --border-strong: #b9c9bf;
+  --surface-subtle: #f5f8f6;
+  --surface-muted: #e5ece7;
+  --border: #d8e1dc;
+  --border-strong: #bcc9c2;
 
   --text: #17231f;
-  --text-muted: #4b5e56;
-  --text-subtle: #667a72;
+  --text-muted: #51635b;
+  --text-subtle: #6e8078;
 
   --accent: #1f5c4a;
   --accent-hover: #17493a;
-  --accent-soft: #e3f0eb;
+  --accent-soft: #e4f0eb;
   --accent-text: #ffffff;
 
   --wt-line: #6b3a1e;
@@ -21,20 +21,20 @@
   --rf-line: #2b6cb0;
   --temp-line: #c05621;
 
-  /* Risk classes (Section 6 + Section 12 readable text on yellow/orange) */
+  /* Risk colors (dark ink on yellow & orange per Section 12) */
   --risk-rendah: #2e7d32;
   --risk-rendah-text: #ffffff;
-  --risk-rendah-soft: #e6f4ea;
+  --risk-rendah-soft: #e8f4ea;
   --risk-rendah-soft-text: #1b5e20;
 
   --risk-sedang: #f2c14e;
   --risk-sedang-text: #17231f;
-  --risk-sedang-soft: #fef7e0;
+  --risk-sedang-soft: #fdf5dc;
   --risk-sedang-soft-text: #6a4d00;
 
   --risk-tinggi: #e8710a;
   --risk-tinggi-text: #17231f;
-  --risk-tinggi-soft: #fff0e0;
+  --risk-tinggi-soft: #feefe1;
   --risk-tinggi-soft-text: #7c3500;
 
   --risk-ekstrem: #b3261e;
@@ -42,39 +42,36 @@
   --risk-ekstrem-soft: #fce8e6;
   --risk-ekstrem-soft-text: #8c1d18;
 
-  --danger-zone: rgba(179, 38, 30, 0.08);
+  --danger-zone: rgba(179, 38, 30, 0.065);
   --danger-line: #b3261e;
 
   --font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
-
-  --shadow-sm: 0 1px 2px rgba(23, 35, 31, 0.06);
-  --shadow-md: 0 4px 12px rgba(23, 35, 31, 0.08);
 
   --touch-min: 44px;
   --transition-day: 200ms ease;
 }
 
 [data-theme='dark'] {
-  --bg: #101916;
-  --surface: #172420;
-  --surface-subtle: #1d2d28;
-  --surface-muted: #243731;
-  --border: #2c433b;
-  --border-strong: #3b584e;
+  --bg: #0f1714;
+  --surface: #16221e;
+  --surface-subtle: #1c2a25;
+  --surface-muted: #23342e;
+  --border: #2a3e36;
+  --border-strong: #395349;
 
-  --text: #ebf2ee;
-  --text-muted: #b3c5bc;
-  --text-subtle: #8fa69b;
+  --text: #eaf1ed;
+  --text-muted: #a9bbb2;
+  --text-subtle: #82978d;
 
   --accent: #3d997d;
-  --accent-hover: #4db394;
-  --accent-soft: #1d3c32;
+  --accent-hover: #4cb091;
+  --accent-soft: #1b382f;
   --accent-text: #0d1613;
 
   --wt-line: #d4946a;
@@ -82,20 +79,17 @@
   --rf-line: #63a4e8;
   --temp-line: #e8925a;
 
-  --risk-rendah-soft: #18361c;
+  --risk-rendah-soft: #17331b;
   --risk-rendah-soft-text: #a5e3ab;
-  --risk-sedang-soft: #3a3014;
+  --risk-sedang-soft: #362c12;
   --risk-sedang-soft-text: #f7d683;
-  --risk-tinggi-soft: #3d230e;
+  --risk-tinggi-soft: #3a210d;
   --risk-tinggi-soft-text: #f9b274;
-  --risk-ekstrem-soft: #3f1816;
+  --risk-ekstrem-soft: #3d1715;
   --risk-ekstrem-soft-text: #f5a6a2;
 
-  --danger-zone: rgba(239, 83, 80, 0.14);
+  --danger-zone: rgba(239, 83, 80, 0.12);
   --danger-line: #ef6c64;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {

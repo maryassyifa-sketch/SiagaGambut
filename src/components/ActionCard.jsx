@@ -15,11 +15,11 @@ function saveChecklistMap(map) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
   } catch {
-    // ignore storage quota errors
+    // ignore storage errors
   }
 }
 
-export default function ActionCard({ risk, day, datasetKey = 'sabangau' }) {
+export default function ActionCard({ risk, day, datasetKey = 'Sabangau' }) {
   const [checkedMap, setCheckedMap] = useState(() => loadChecklistMap());
 
   useEffect(() => {
@@ -31,7 +31,9 @@ export default function ActionCard({ risk, day, datasetKey = 'sabangau' }) {
   const dayBucketKey = `${datasetKey}:day-${day}:${risk.id}`;
   const checkedForDay = checkedMap[dayBucketKey] ?? {};
   const totalActions = risk.actions.length;
-  const completedCount = risk.actions.filter((_, idx) => Boolean(checkedForDay[idx])).length;
+  const completedCount = risk.actions.filter((_, idx) =>
+    Boolean(checkedForDay[idx])
+  ).length;
 
   function toggleAction(idx) {
     setCheckedMap((prev) => {
@@ -55,22 +57,19 @@ export default function ActionCard({ risk, day, datasetKey = 'sabangau' }) {
   }
 
   return (
-    <section className="card action-card" aria-label="Daftar tindakan lapangan">
-      <div className="section-head-row">
-        <div>
-          <h3 className="section-title">
-            {risk.level >= 2 ? 'PROTOKOL TINDAKAN DARURAT' : 'PANDUAN TINDAKAN LAPANGAN'}
-          </h3>
-          <p className="section-sub">
-            Hari ke-{day} · <strong className="num">{completedCount}</strong> dari{' '}
-            <strong className="num">{totalActions}</strong> langkah dicentang (tersimpan di peramban)
-          </p>
+    <section className="panel" aria-label="Daftar tindakan lapangan">
+      <div className="panel-head">
+        <h3 className="panel-title">Tindakan Lapangan</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="panel-meta num">
+            {completedCount}/{totalActions}
+          </span>
+          {completedCount > 0 && (
+            <button type="button" className="text-btn" onClick={clearChecklist}>
+              Reset
+            </button>
+          )}
         </div>
-        {completedCount > 0 && (
-          <button type="button" className="text-btn" onClick={clearChecklist}>
-            Reset
-          </button>
-        )}
       </div>
 
       <ul className="action-list">

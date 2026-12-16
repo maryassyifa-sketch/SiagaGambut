@@ -3,8 +3,7 @@ import { RISK_CLASSES } from '../config.js';
 
 /**
  * Signature Risk History Ribbon (Section 12).
- * Renders one thin vertical stripe per day colored by its risk class.
- * Supports pointer/touch scrubbing, clicking, keyboard arrows, and quick day select.
+ * 192 thin vertical stripes, touch-scrubbable & keyboard-accessible.
  */
 export default function DayPicker({
   riskItems,
@@ -48,7 +47,10 @@ export default function DayPicker({
 
   function handlePointerUp(e) {
     draggingRef.current = false;
-    if (e.currentTarget.releasePointerCapture && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+    if (
+      e.currentTarget.releasePointerCapture &&
+      e.currentTarget.hasPointerCapture?.(e.pointerId)
+    ) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
   }
@@ -76,25 +78,17 @@ export default function DayPicker({
   }
 
   return (
-    <section className="card ribbon-card" aria-label="Pita riwayat risiko">
-      <div className="ribbon-header">
-        <div>
-          <h3 className="section-title">
-            GARIS WAKTU &amp; RIWAYAT RISIKO ({total} HARI PENGAMATAN)
-          </h3>
-          <p className="ribbon-hint">
-            Geser pita atau gunakan tombol panah keyboard untuk meninjau kondisi hari lain.
-          </p>
-        </div>
+    <section className="panel ribbon-panel" aria-label="Pita riwayat risiko">
+      <div className="ribbon-top">
+        <h3 className="panel-title">Riwayat Risiko · {total} Hari</h3>
 
         <div className="ribbon-controls">
           <button
             type="button"
-            className="icon-step-btn"
+            className="step-btn"
             onClick={() => onSelectIndex(Math.max(0, selectedIndex - 1))}
             disabled={selectedIndex <= 0}
             aria-label="Hari sebelumnya"
-            title="Hari sebelumnya"
           >
             ‹
           </button>
@@ -110,18 +104,17 @@ export default function DayPicker({
           >
             {riskItems.map((item, idx) => (
               <option key={item.day} value={idx}>
-                Hari ke-{item.day} ({item.label})
+                Hari ke-{item.day} · {item.label}
               </option>
             ))}
           </select>
 
           <button
             type="button"
-            className="icon-step-btn"
+            className="step-btn"
             onClick={() => onSelectIndex(Math.min(total - 1, selectedIndex + 1))}
             disabled={selectedIndex >= total - 1}
             aria-label="Hari berikutnya"
-            title="Hari berikutnya"
           >
             ›
           </button>
@@ -147,12 +140,11 @@ export default function DayPicker({
       >
         <div className="ribbon-stripes" aria-hidden="true">
           {riskItems.map((item, idx) => {
-            const isSelected = idx === selectedIndex;
             const hasImp = imputedRows?.[idx]?.hasAnyImputed;
             return (
               <span
                 key={item.day}
-                className={`ribbon-stripe ${isSelected ? 'is-selected' : ''} ${hasImp ? 'has-imputed' : ''}`}
+                className={`ribbon-stripe ${hasImp ? 'has-imputed' : ''}`}
                 style={{ backgroundColor: item.color }}
                 title={`Hari ke-${item.day}: ${item.label}`}
               />
@@ -161,7 +153,7 @@ export default function DayPicker({
         </div>
 
         <div
-          className="ribbon-thumb"
+          className="ribbon-marker"
           style={{
             left: `${thumbPct}%`,
             borderColor: current.color,
@@ -170,15 +162,12 @@ export default function DayPicker({
         />
       </div>
 
-      <div className="ribbon-scale">
-        <span className="num">Hari {firstDay}</span>
-        <span className="ribbon-current-label num">
-          Terpilih: Hari ke-{current.day} · <strong>{current.label}</strong>
-        </span>
-        <span className="num">Hari {lastDay}</span>
+      <div className="ribbon-scale-row">
+        <span className="num">H-{firstDay}</span>
+        <span className="num">H-{lastDay}</span>
       </div>
 
-      <div className="ribbon-legend" aria-label="Distribusi kelas risiko">
+      <div className="ribbon-counts" aria-label="Jumlah hari per kelas">
         {RISK_CLASSES.map((cls) => (
           <span key={cls.id} className="legend-item">
             <span
@@ -186,7 +175,7 @@ export default function DayPicker({
               style={{ backgroundColor: cls.color }}
               aria-hidden="true"
             />
-            <span className="num">{counts?.[cls.id] ?? 0}</span> Hari {cls.label}
+            <span className="num">{counts?.[cls.id] ?? 0}</span> {cls.label}
           </span>
         ))}
       </div>

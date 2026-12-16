@@ -12,10 +12,16 @@ import {
 } from 'recharts';
 import { SAFE_WATER_TABLE } from '../config.js';
 import { formatWaterTable } from '../lib/format.js';
+import ForecastStrip from './ForecastStrip.jsx';
 
 function HistoricalDot(props) {
   const { cx, cy, payload } = props;
-  if (cx === undefined || cy === undefined || payload?.observedWt === null || payload?.observedWt === undefined) {
+  if (
+    cx === undefined ||
+    cy === undefined ||
+    payload?.observedWt === null ||
+    payload?.observedWt === undefined
+  ) {
     return null;
   }
   if (payload.isImputed) {
@@ -23,10 +29,10 @@ function HistoricalDot(props) {
       <circle
         cx={cx}
         cy={cy}
-        r={5}
+        r={4.5}
         fill="var(--surface)"
         stroke="var(--wt-line)"
-        strokeWidth={2.5}
+        strokeWidth={2.3}
       />
     );
   }
@@ -35,7 +41,7 @@ function HistoricalDot(props) {
       <circle
         cx={cx}
         cy={cy}
-        r={5}
+        r={4.5}
         fill="var(--accent)"
         stroke="var(--surface)"
         strokeWidth={2}
@@ -46,10 +52,10 @@ function HistoricalDot(props) {
     <circle
       cx={cx}
       cy={cy}
-      r={3.5}
+      r={3}
       fill="var(--wt-line)"
       stroke="var(--surface)"
-      strokeWidth={1.5}
+      strokeWidth={1.2}
     />
   );
 }
@@ -63,10 +69,10 @@ function ForecastDot(props) {
     <circle
       cx={cx}
       cy={cy}
-      r={4}
+      r={3.5}
       fill="var(--surface)"
       stroke="var(--accent)"
-      strokeWidth={2.2}
+      strokeWidth={2}
     />
   );
 }
@@ -83,18 +89,18 @@ function ChartTooltip({ active, payload }) {
       </div>
       {item.observedWt !== null && item.observedWt !== undefined && (
         <div className="chart-tooltip-row">
-          <span>{item.isImputed ? 'WT Estimasi (Imputasi)' : 'WT Pengamatan'}</span>
+          <span>{item.isImputed ? 'Estimasi' : 'Pengamatan'}</span>
           <strong className="num">{formatWaterTable(item.observedWt, 3)}</strong>
         </div>
       )}
       {item.isForecast && (
         <>
           <div className="chart-tooltip-row">
-            <span>Proyeksi Holt Teredam</span>
+            <span>Holt teredam</span>
             <strong className="num">{formatWaterTable(item.forecastWt, 3)}</strong>
           </div>
           <div className="chart-tooltip-row">
-            <span>Rentang ±RMSE</span>
+            <span>±RMSE</span>
             <strong className="num">
               {formatWaterTable(item.uncertaintyRange[0], 2)} s.d.{' '}
               {formatWaterTable(item.uncertaintyRange[1], 2)}
@@ -104,6 +110,15 @@ function ChartTooltip({ active, payload }) {
       )}
     </div>
   );
+}
+
+function buildCleanTicks(yMin, yMax) {
+  const ticks = [];
+  const step = 0.4;
+  for (let v = yMax; v >= yMin - 1e-6; v -= step) {
+    ticks.push(Number(v.toFixed(1)));
+  }
+  return ticks;
 }
 
 export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
@@ -125,7 +140,7 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
       isImputed: row.isImputed.waterTable,
       isCurrent,
       isForecast: false,
-      stepLabel: isCurrent ? 'Hari terpilih' : null,
+      stepLabel: null,
     };
   });
 
@@ -152,29 +167,26 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
       allY.push(d.uncertaintyRange[0], d.uncertaintyRange[1]);
     }
   }
-  const minVal = Math.min(...allY, -0.6);
+  const minVal = Math.min(...allY, -0.8);
   const maxVal = Math.max(...allY);
-  const yMin = Math.floor((minVal - 0.08) * 5) / 5;
-  const yMax = maxVal <= 0 ? 0 : Math.ceil((maxVal + 0.05) * 5) / 5;
+  const yMin = Math.floor((minVal - 0.05) / 0.4) * 0.4;
+  const yMax = maxVal <= 0 ? 0 : Math.ceil(maxVal / 0.4) * 0.4;
+  const yTicks = buildCleanTicks(yMin, yMax);
 
   return (
-    <section className="card trend-card" aria-label="Grafik tren muka air tanah">
-      <div className="section-head-row">
-        <div>
-          <h3 className="section-title">
-            TREN MUKA AIR TANAH ({windowRows.length} HARI LALU + 4 HARI PROYEKSI)
-          </h3>
-          <p className="section-sub">
-            Area berarsir menandai zona rawan di bawah batas aman −0,4 m (PP No. 57/2016)
-          </p>
-        </div>
+    <section className="panel" aria-label="Grafik tren dan proyeksi muka air tanah">
+      <div className="panel-head">
+        <h3 className="panel-title">
+          Muka Air Tanah · {windowRows.length} Hari &amp; Proyeksi 4 Hari
+        </h3>
+        <span className="panel-meta">Holt teredam (±RMSE)</span>
       </div>
 
       <div className="chart-box">
-        <ResponsiveContainer width="100%" height={270}>
+        <ResponsiveContainer width="100%" height={240}>
           <ComposedChart
             data={data}
-            margin={{ top: 14, right: 16, left: -6, bottom: 4 }}
+            margin={{ top: 10, right: 12, left: -8, bottom: 0 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <ReferenceArea
@@ -187,31 +199,34 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
               y={SAFE_WATER_TABLE}
               stroke="var(--danger-line)"
               strokeDasharray="5 4"
-              strokeWidth={1.6}
+              strokeWidth={1.5}
               label={{
-                value: 'Batas Aman PP No. 57/2016 (−0,4 m)',
+                value: 'Batas −0,4 m (PP 57/2016)',
                 position: 'insideTopLeft',
                 fill: 'var(--danger-line)',
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 600,
               }}
             />
             <ReferenceLine
               x={`H-${currentRow.day}`}
               stroke="var(--border-strong)"
-              strokeWidth={1.2}
+              strokeWidth={1}
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
               tickLine={false}
               interval="preserveStartEnd"
             />
             <YAxis
               domain={[yMin, yMax]}
-              tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
-              tickFormatter={(v) => `${v.toFixed(1).replace('.', ',').replace('-', '−')} m`}
-              width={58}
+              ticks={yTicks}
+              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+              tickFormatter={(v) =>
+                `${v.toFixed(1).replace('.', ',').replace('-', '−')} m`
+              }
+              width={54}
             />
             <Tooltip content={<ChartTooltip />} />
             <Area
@@ -227,7 +242,7 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
               type="monotone"
               dataKey="observedWt"
               stroke="var(--wt-line)"
-              strokeWidth={2.6}
+              strokeWidth={2.4}
               dot={<HistoricalDot />}
               activeDot={{ r: 5, fill: 'var(--wt-line)' }}
               isAnimationActive={false}
@@ -237,7 +252,7 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
               type="monotone"
               dataKey="forecastWt"
               stroke="var(--accent)"
-              strokeWidth={2.4}
+              strokeWidth={2.2}
               strokeDasharray="6 4"
               dot={<ForecastDot />}
               activeDot={{ r: 5, fill: 'var(--accent)' }}
@@ -251,21 +266,23 @@ export default function TrendChart({ imputedRows, selectedIndex, forecast }) {
       <div className="chart-legend" aria-label="Legenda grafik">
         <span className="chart-legend-item">
           <span className="swatch-dot-solid" aria-hidden="true" />
-          Data Pengamatan
+          Pengamatan
         </span>
         <span className="chart-legend-item">
           <span className="swatch-dot-hollow" aria-hidden="true" />
-          Data Estimasi (Imputasi)
+          Estimasi
         </span>
         <span className="chart-legend-item">
           <span className="swatch-dashed" aria-hidden="true" />
-          Proyeksi 4 Hari
+          Proyeksi
         </span>
         <span className="chart-legend-item">
           <span className="swatch-band" aria-hidden="true" />
-          Pita Ketidakpastian (±RMSE)
+          ±RMSE
         </span>
       </div>
+
+      <ForecastStrip forecast={forecast} />
     </section>
   );
 }

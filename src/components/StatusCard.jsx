@@ -5,143 +5,103 @@ import {
   formatTemp,
   formatWaterTable,
 } from '../lib/format.js';
-import { MetricIcon, RiskIcon } from './Icons.jsx';
+import { RiskIcon } from './Icons.jsx';
 
 export default function StatusCard({ row, risk }) {
   if (!row || !risk) return null;
 
   const isDarkText = risk.textColor === '#17231F';
-  const depthText =
-    row.waterTable < 0
-      ? `Air ${formatIdNumber(risk.depthBelowSurface, 2)} m di bawah permukaan`
-      : `Air ${formatIdNumber(row.waterTable, 2)} m di atas permukaan`;
 
-  const thresholdLine =
-    risk.excessBelowSafe > 0
-      ? `${formatIdNumber(risk.excessBelowSafe, 2)} m melewati batas aman PP No. 57/2016 (−0,4 m)`
-      : `Berada pada batas aman PP No. 57/2016 (≥ −0,4 m)`;
-
-  const wtSub =
-    row.waterTable < -0.4 ? 'Melewati batas aman' : 'Dalam batas aman';
-  const smSub =
-    row.soilMoisture < 45 ? 'Kondisi kering (< 45%)' : 'Kelembapan moderat';
-  const rain7dSub = `7 hari terakhir: ${formatMm(risk.rain7dMm, 1)}`;
-  const tempSub =
-    row.temperature >= 34
-      ? 'Suhu terik / panas'
-      : row.temperature >= 31
-        ? 'Suhu hangat'
-        : 'Suhu relatif sejuk';
+  const summarySentence =
+    row.waterTable < -0.4
+      ? `Air ${formatIdNumber(risk.depthBelowSurface, 2)} m di bawah permukaan — ${formatIdNumber(risk.excessBelowSafe, 2)} m melewati batas aman −0,4 m.`
+      : `Muka air tanah ${formatWaterTable(row.waterTable, 2)}, berada dalam batas aman PP No. 57/2016 (≥ −0,4 m).`;
 
   return (
-    <section className="status-top-grid" aria-label="Ringkasan status risiko">
+    <section className="status-top-grid" aria-label="Status risiko harian">
       <div
-        className={`hero-status-card ${isDarkText ? 'hero-dark-text' : 'hero-light-text'}`}
+        className={`hero-status ${isDarkText ? 'hero-dark-text' : 'hero-light-text'}`}
         style={{
           backgroundColor: risk.color,
           color: risk.textColor,
         }}
         data-risk-level={risk.id}
       >
-        <div className="hero-header-row">
-          <div className="hero-title-group">
-            <span className="hero-kicker">STATUS RISIKO · HARI KE-{row.day}</span>
-            <h2 className="hero-class-name">{risk.label.toUpperCase()}</h2>
+        <div className="hero-top-row">
+          <div>
+            <span className="hero-day num">Hari ke-{row.day}</span>
+            <h2 className="hero-class">{risk.label.toUpperCase()}</h2>
           </div>
-          <div className="hero-icon-badge" aria-hidden="true">
-            <RiskIcon level={risk.level} size={32} />
+          <div className="hero-icon-wrap" aria-hidden="true">
+            <RiskIcon level={risk.level} size={28} />
           </div>
         </div>
 
-        <p className="hero-primary-fact">
-          <strong>{depthText}</strong> · {thresholdLine}
-        </p>
-
-        <p className="hero-recommendation">
-          <strong>Rekomendasi:</strong> {risk.recommendation}
-        </p>
-
-        <div className="hero-tags">
-          <span className="hero-pill">{risk.severityTag}</span>
+        <div>
+          <p className="hero-sentence">{summarySentence}</p>
           {risk.upgraded && (
-            <span className="hero-pill">
-              Naik 1 kelas (SM &lt; 45% &amp; hujan 7 hari &lt; 5 mm)
-            </span>
-          )}
-          {row.hasAnyImputed && (
-            <span className="hero-pill">Sebagian data hasil estimasi</span>
+            <p className="hero-note" style={{ marginTop: 4 }}>
+              Naik 1 kelas: SM &lt; 45% dan hujan 7 hari &lt; 5 mm.
+            </p>
           )}
         </div>
       </div>
 
-      <div className="kpi-grid">
-        <article className="kpi-card">
-          <div className="kpi-head">
-            <span className="kpi-icon kpi-icon-wt">
-              <MetricIcon type="waterTable" size={20} />
-            </span>
+      <div className="telemetry-panel" aria-label="Pengukuran harian">
+        <div className="telemetry-cell">
+          <div className="telemetry-head">
+            <span className="telemetry-label">Muka Air Tanah</span>
             {row.isImputed.waterTable && (
-              <span className="imputed-chip" title="Nilai hasil imputasi">
+              <span className="est-tag imputed-chip">
                 <span className="hollow-dot" aria-hidden="true" />
                 Estimasi
               </span>
             )}
           </div>
-          <span className="kpi-label">Muka Air Tanah</span>
-          <strong className="kpi-value num">{formatWaterTable(row.waterTable, 2)}</strong>
-          <span className="kpi-sub">{wtSub}</span>
-        </article>
+          <strong className="telemetry-val num">{formatWaterTable(row.waterTable, 2)}</strong>
+          <span className="telemetry-sub">Batas aman −0,40 m</span>
+        </div>
 
-        <article className="kpi-card">
-          <div className="kpi-head">
-            <span className="kpi-icon kpi-icon-sm">
-              <MetricIcon type="soilMoisture" size={20} />
-            </span>
+        <div className="telemetry-cell">
+          <div className="telemetry-head">
+            <span className="telemetry-label">Kelembapan</span>
             {row.isImputed.soilMoisture && (
-              <span className="imputed-chip" title="Nilai hasil imputasi">
+              <span className="est-tag imputed-chip">
                 <span className="hollow-dot" aria-hidden="true" />
                 Estimasi
               </span>
             )}
           </div>
-          <span className="kpi-label">Kelembapan Tanah</span>
-          <strong className="kpi-value num">{formatPercent(row.soilMoisture, 1)}</strong>
-          <span className="kpi-sub">{smSub}</span>
-        </article>
+          <strong className="telemetry-val num">{formatPercent(row.soilMoisture, 1)}</strong>
+          <span className="telemetry-sub">Ambang kering 45%</span>
+        </div>
 
-        <article className="kpi-card">
-          <div className="kpi-head">
-            <span className="kpi-icon kpi-icon-rf">
-              <MetricIcon type="rainfall" size={20} />
-            </span>
+        <div className="telemetry-cell">
+          <div className="telemetry-head">
+            <span className="telemetry-label">Hujan (×144)</span>
             {row.isImputed.rainfall && (
-              <span className="imputed-chip" title="Nilai hasil imputasi">
+              <span className="est-tag imputed-chip">
                 <span className="hollow-dot" aria-hidden="true" />
                 Estimasi
               </span>
             )}
           </div>
-          <span className="kpi-label">Curah Hujan (×144)</span>
-          <strong className="kpi-value num">{formatMm(row.rainfallMm, 2)}</strong>
-          <span className="kpi-sub">{rain7dSub}</span>
-        </article>
+          <strong className="telemetry-val num">{formatMm(row.rainfallMm, 2)}</strong>
+          <span className="telemetry-sub num">7 hari: {formatMm(risk.rain7dMm, 1)}</span>
+        </div>
 
-        <article className="kpi-card">
-          <div className="kpi-head">
-            <span className="kpi-icon kpi-icon-temp">
-              <MetricIcon type="temperature" size={20} />
-            </span>
+        <div className="telemetry-cell">
+          <div className="telemetry-head">
+            <span className="telemetry-label">Suhu Udara</span>
             {row.isImputed.temperature && (
-              <span className="imputed-chip" title="Nilai hasil imputasi">
+              <span className="est-tag imputed-chip">
                 <span className="hollow-dot" aria-hidden="true" />
                 Estimasi
               </span>
             )}
           </div>
-          <span className="kpi-label">Suhu Udara</span>
-          <strong className="kpi-value num">{formatTemp(row.temperature, 1)}</strong>
-          <span className="kpi-sub">{tempSub}</span>
-        </article>
+          <strong className="telemetry-val num">{formatTemp(row.temperature, 1)}</strong>
+        </div>
       </div>
     </section>
   );

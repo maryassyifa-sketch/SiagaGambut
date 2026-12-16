@@ -2,11 +2,10 @@ import { formatIdNumber } from '../lib/format.js';
 
 export default function SensorHealth({
   row,
-  meta,
   imputeMethod,
-  imputationEval,
   pfviDay = null,
   pfviRmse = null,
+  onOpenMethod,
 }) {
   if (!row) return null;
 
@@ -19,76 +18,46 @@ export default function SensorHealth({
       return 'Suhu';
     });
 
-  const sensorText =
+  const sensorSummary =
     missingToday.length === 0
-      ? 'Data lengkap pada hari ini (4/4 sensor aktif)'
-      : `Estimasi ${imputeMethod === 'linear' ? 'linier' : 'spline'} untuk: ${missingToday.join(', ')}`;
-
-  const wtRmse =
-    imputeMethod === 'linear'
-      ? imputationEval?.byVariable?.waterTable?.linear?.rmse
-      : imputationEval?.byVariable?.waterTable?.spline?.rmse;
-
-  const pfviPct = pfviDay ? Math.round((pfviDay.value / 300) * 100) : 0;
+      ? 'Lengkap (4/4 sensor)'
+      : `Estimasi ${imputeMethod === 'linear' ? 'linier' : 'spline'}: ${missingToday.join(', ')}`;
 
   return (
-    <section
-      className="sensor-footer-block"
-      aria-label="Kondisi sensor dan indeks pendamping PFVI"
-    >
-      <div className="sensor-subcard">
-        <div className="sensor-label">INDEKS PENDAMPING (PFVI · TAUFIK DKK. 2022)</div>
-        {pfviDay ? (
-          <div className="pfvi-row">
-            <div
-              className="pfvi-ring"
-              style={{
-                background: `conic-gradient(${pfviDay.color} ${pfviPct * 3.6}deg, var(--surface-muted) 0deg)`,
-              }}
-              aria-hidden="true"
-            >
-              <span className="pfvi-ring-inner num">{Math.round(pfviDay.value)}</span>
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div className="sensor-main">
-                <span className="num">PFVI {formatIdNumber(pfviDay.value, 1)} / 300</span>
-                <span
-                  className="pfvi-pill"
-                  style={{
-                    backgroundColor: pfviDay.softBg,
-                    color: pfviDay.softText,
-                  }}
-                >
-                  {pfviDay.label} (pendamping)
-                </span>
-              </div>
-              <div className="sensor-meta">
-                Kalibrasi Nelder-Mead mengikuti kelembapan tanah (RMSE{' '}
-                <strong className="num">
-                  {pfviRmse !== null ? formatIdNumber(pfviRmse, 1) : '—'}
-                </strong>
-                ). Status utama tetap mengacu aturan muka air tanah.
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="sensor-meta">Menghitung PFVI...</div>
-        )}
+    <section className="sensor-strip" aria-label="Kondisi sensor dan PFVI">
+      <div className="sensor-strip-item">
+        <span>Sensor:</span>
+        <strong>{sensorSummary}</strong>
       </div>
 
-      <div className="sensor-subcard">
-        <div className="sensor-label">KONDISI PERANGKAT &amp; AKURASI MODEL</div>
-        <div className="sensor-main">{sensorText}</div>
-        <div className="sensor-meta">
-          Celah kosong dataset: <strong className="num">{meta?.totalMissing ?? 0}</strong> sel ·
-          RMSE imputasi WT ({imputeMethod === 'linear' ? 'linier' : 'spline'}):{' '}
-          <strong className="num">
-            {wtRmse !== undefined && wtRmse !== null
-              ? `${formatIdNumber(wtRmse, 4)} m`
-              : '—'}
-          </strong>
+      {pfviDay && (
+        <div className="sensor-strip-item">
+          <span>PFVI pendamping:</span>
+          <strong className="num">{Math.round(pfviDay.value)}/300</strong>
+          <span
+            className="risk-mini-badge"
+            style={{
+              backgroundColor: pfviDay.softBg,
+              color: pfviDay.softText,
+            }}
+          >
+            {pfviDay.label}
+          </span>
+          {pfviRmse !== null && (
+            <span className="num">(RMSE {formatIdNumber(pfviRmse, 1)})</span>
+          )}
+          {onOpenMethod && (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={onOpenMethod}
+              style={{ minHeight: 28, padding: '0 6px' }}
+            >
+              Metode →
+            </button>
+          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }
